@@ -1,0 +1,5 @@
+# Copy this file to db.properties and fill in your own MySQL details.
+# db.properties is listed in .gitignore and must never be committed.
+db.url=jdbc:mysql://localhost:3306/bloodbank?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+db.user=your_mysql_user
+db.password=your_mysql_password

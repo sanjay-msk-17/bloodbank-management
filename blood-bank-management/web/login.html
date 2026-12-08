@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | LifeDrop Blood Bank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><path d=%22M50 8C50 8 20 44 20 64a30 30 0 0 0 60 0C80 44 50 8 50 8z%22 fill=%22%23A50F1E%22/></svg>">
+</head>
+
+<body>
+  <div class="login">
+
+    <aside class="login-art">
+      <div class="brand">
+        <span class="logo-drop"></span>
+        <div>
+          <h1>LifeDrop</h1><small>Blood bank management</small>
+        </div>
+      </div>
+      <div class="art-body">
+        <div>
+          <h2>Blood Bank Management</h2>
+          <p>Register donors, log every donation and answer hospital requests from one screen. Stock updates the moment
+            a unit comes in or goes out.</p>
+        </div>
+        <div class="big-vial" aria-hidden="true">
+          <span class="cap"></span>
+          <span class="glass"><span class="liquid"></span></span>
+          <span class="ledge"></span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="login-panel">
+      <form class="login-card" id="loginForm" autocomplete="on">
+        <h2>Sign in</h2>
+        <p>Use your staff account to open the dashboard.</p>
+
+        <label class="field">Username
+          <input name="username" type="text" autocomplete="username" required autofocus>
+        </label>
+        <label class="field">Password
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+
+        <p class="form-error" id="loginError" role="alert"></p>
+        <button class="btn primary block" id="loginBtn" type="submit">Sign in</button>
+
+        <div class="demo-note">Demo account: <strong>admin</strong> / <strong>admin123</strong></div>
+      </form>
+    </main>
+
+  </div>
+
+  <script>
+    // Already signed in? Go straight to the dashboard.
+    if (sessionStorage.getItem('token')) location.replace('index.html');
+
+    const form = document.getElementById('loginForm');
+    const btn = document.getElementById('loginBtn');
+    const err = document.getElementById('loginError');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Signing in…';
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(new FormData(form))
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not sign in.');
+        sessionStorage.setItem('token', data.token);
+        location.href = 'index.html';
+      } catch (ex) {
+        err.textContent = ex.message;
+        btn.disabled = false;
+        btn.textContent = 'Sign in';
+      }
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,36 @@
+# ---- Secrets / local configuration ----
+db.properties
+*.properties
+!*.properties.example
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+# ---- Build output ----
+out/
+bin/
+build/
+target/
+*.class
+
+# ---- Third-party libraries (download per lib/PUT_MYSQL_CONNECTOR_JAR_HERE.txt) ----
+lib/*.jar
+
+# ---- Logs / dumps ----
+*.log
+*.dump
+*.bak
+
+# ---- Editor / OS ----
+.vscode/*
+!.vscode/settings.json
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini

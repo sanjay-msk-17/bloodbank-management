@@ -1,0 +1,8 @@
+Put the MySQL JDBC driver in this folder, for example:
+
+    mysql-connector-j-9.0.0.jar     (any 8.x or 9.x version works)
+
+Download: https://dev.mysql.com/downloads/connector/j/
+  -> choose "Platform Independent" -> download the ZIP -> copy the .jar file from inside it to this folder.
+
+This is the only library the project needs.

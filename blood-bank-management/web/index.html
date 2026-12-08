@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LifeDrop | Blood Bank Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><path d=%22M50 8C50 8 20 44 20 64a30 30 0 0 0 60 0C80 44 50 8 50 8z%22 fill=%22%23A50F1E%22/></svg>">
+</head>
+<body>
+
+<div class="mobilebar">
+  <button id="menuBtn" type="button" aria-label="Open menu">Menu</button>
+  <strong>LifeDrop</strong>
+</div>
+<div class="scrim" id="scrim"></div>
+
+<div class="app">
+
+  <!-- ============ sidebar ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="logo-drop"></span>
+      <div><h1>LifeDrop</h1><small>Blood bank management</small></div>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <a href="#dashboard" data-page="dashboard">Dashboard</a>
+      <a href="#donors" data-page="donors">Donors</a>
+      <a href="#donations" data-page="donations">Donations</a>
+      <a href="#requests" data-page="requests">Blood requests <span class="count hidden" id="navPending">0</span></a>
+    </nav>
+
+    <div class="side-foot">
+      <p>Admin</p>
+      <small>Signed in</small>
+      <button class="btn quiet block" id="logoutBtn" type="button">Log out</button>
+    </div>
+  </aside>
+
+  <!-- ============ content ============ -->
+  <main class="main">
+
+    <!-- ---------- dashboard ---------- -->
+    <section class="page" id="page-dashboard">
+      <div class="page-head">
+        <div>
+          <h2>Dashboard</h2>
+          <p id="todayText"></p>
+        </div>
+        <button class="btn primary" type="button" data-open="donationDlg">Record donation</button>
+      </div>
+
+      <div class="rack">
+        <div class="rack-head">
+          <div>
+            <h3>Cold storage</h3>
+            <p class="rack-note" id="rackNote">Loading stock…</p>
+          </div>
+          <p>Select a vial to see donors with that blood group.</p>
+        </div>
+        <div class="vials" id="vials"></div>
+      </div>
+
+      <div class="strip">
+        <div class="metric"><span>Registered donors</span><strong id="mDonors">0</strong></div>
+        <div class="metric"><span>Units in stock</span><strong id="mUnits">0</strong></div>
+        <div class="metric attention"><span>Requests waiting</span><strong id="mPending">0</strong></div>
+        <div class="metric"><span>Requests fulfilled</span><strong id="mDone">0</strong></div>
+      </div>
+
+      <div class="split">
+        <section class="panel">
+          <header>
+            <h3>Requests waiting</h3>
+            <a href="#requests">See all requests</a>
+          </header>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Patient</th><th>Group</th><th>Units</th><th>Urgency</th><th></th></tr></thead>
+              <tbody id="dashReqBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <header><h3>Latest donations</h3></header>
+          <ul class="feed" id="dashDon"></ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- ---------- donors ---------- -->
+    <section class="page" id="page-donors">
+      <div class="page-head">
+        <div>
+          <h2>Donors</h2>
+          <p>Everyone who has registered to give blood.</p>
+        </div>
+        <button class="btn primary" type="button" data-open="donorDlg">Register donor</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="chips" id="donorChips" role="group" aria-label="Filter by blood group"></div>
+        <input class="search" id="donorSearch" type="search" placeholder="Search name, city or phone" aria-label="Search donors">
+      </div>
+      <p class="result-count" id="donorCount"></p>
+
+      <div class="table-card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Age, gender</th><th>Group</th><th>Phone</th><th>City</th><th>Last donated</th><th></th></tr></thead>
+            <tbody id="donorBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- donations ---------- -->
+    <section class="page" id="page-donations">
+      <div class="page-head">
+        <div>
+          <h2>Donations</h2>
+          <p>The 100 most recent donations. Each one adds to stock.</p>
+        </div>
+        <button class="btn primary" type="button" data-open="donationDlg">Record donation</button>
+      </div>
+
+      <div class="table-card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Donor</th><th>Group</th><th>Units</th><th>Date</th></tr></thead>
+            <tbody id="donationBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- requests ---------- -->
+    <section class="page" id="page-requests">
+      <div class="page-head">
+        <div>
+          <h2>Blood requests</h2>
+          <p>Approving a request takes the units out of stock.</p>
+        </div>
+        <button class="btn primary" type="button" data-open="requestDlg">New request</button>
+      </div>
+
+      <div class="tabs" id="reqTabs" role="tablist">
+        <button class="tab on" data-status="" type="button">All</button>
+        <button class="tab" data-status="Pending" type="button">Pending</button>
+        <button class="tab" data-status="Approved" type="button">Approved</button>
+        <button class="tab" data-status="Rejected" type="button">Rejected</button>
+      </div>
+
+      <div class="table-card" style="margin-top:14px">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Patient</th><th>Hospital</th><th>Group</th><th>Units</th><th>Urgency</th><th>Requested</th><th>Status</th><th></th></tr></thead>
+            <tbody id="reqBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ dialogs ============ -->
+<dialog id="donorDlg">
+  <div class="dlg-head"><h3>Register donor</h3><p>Donors must be 18 to 65 years old.</p></div>
+  <form class="dlg-body" id="donorForm">
+    <div class="form-grid">
+      <label class="field full">Full name<input name="name" required maxlength="60"></label>
+      <label class="field">Age<input name="age" type="number" min="18" max="65" required></label>
+      <label class="field">Gender
+        <select name="gender" required><option value="">Choose</option><option>Male</option><option>Female</option><option>Other</option></select>
+      </label>
+      <label class="field">Blood group
+        <select name="blood_group" required data-groups></select>
+      </label>
+      <label class="field">Phone<input name="phone" inputmode="numeric" pattern="\d{10}" maxlength="10" placeholder="10 digits" required></label>
+      <label class="field full">City<input name="city" required maxlength="50"></label>
+    </div>
+    <p class="form-error" role="alert"></p>
+    <div class="dlg-foot">
+      <button class="btn quiet" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="submit">Register donor</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="donationDlg">
+  <div class="dlg-head"><h3>Record donation</h3><p>The units are added to stock straight away.</p></div>
+  <form class="dlg-body" id="donationForm">
+    <label class="field">Donor<select name="donor_id" id="donationDonor" required></select></label>
+    <div class="form-grid">
+      <label class="field">Units<input name="units" type="number" min="1" max="3" value="1" required></label>
+      <label class="field">Date<input name="date" id="donationDate" type="date" required></label>
+    </div>
+    <p class="form-error" role="alert"></p>
+    <div class="dlg-foot">
+      <button class="btn quiet" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="submit">Record donation</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="requestDlg">
+  <div class="dlg-head"><h3>New blood request</h3><p>Log a request from a patient or hospital.</p></div>
+  <form class="dlg-body" id="requestForm">
+    <div class="form-grid">
+      <label class="field">Patient name<input name="patient_name" required maxlength="60"></label>
+      <label class="field">Contact phone<input name="contact" inputmode="numeric" pattern="\d{10}" maxlength="10" placeholder="10 digits" required></label>
+      <label class="field full">Hospital<input name="hospital" required maxlength="80"></label>
+      <label class="field">Blood group
+        <select name="blood_group" required data-groups></select>
+      </label>
+      <label class="field">Units needed<input name="units" type="number" min="1" max="10" value="1" required></label>
+      <label class="field full">Urgency
+        <select name="urgency"><option>Normal</option><option>Urgent</option><option>Critical</option></select>
+      </label>
+    </div>
+    <p class="form-error" role="alert"></p>
+    <div class="dlg-foot">
+      <button class="btn quiet" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="submit">Submit request</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
